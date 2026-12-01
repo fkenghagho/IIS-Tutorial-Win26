@@ -113,7 +113,8 @@ WORKDIR /home/${NB_USER}/work
 COPY --chown=${NB_USER}:${NB_GID} ./ /home/${NB_USER}/work/
 
 USER root
-COPY --chown=${NB_USER}:${NB_GID} entrypoint.sh /entrypoint.sh
+
+COPY --chown=${NB_USER}:${NB_GID} binder/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 USER ${NB_USER}
