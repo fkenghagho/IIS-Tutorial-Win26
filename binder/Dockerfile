@@ -1,15 +1,19 @@
 FROM intel4coro/jupyter-ros2:jazzy-py3.12
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV ROS_DISTRO=jazzy
-ENV ROS_PATH=/opt/ros/${ROS_DISTRO}
-ENV ROS_ROOT=${ROS_PATH}/share/ros
-ENV LANG=en_US.UTF-8
-ENV LC_ALL=en_US.UTF-8
-ENV PATH=/opt/cram-venv/bin:/home/${NB_USER}/.local/bin:${PATH}
-ENV MUJOCO_GL=osmesa
-ENV PIP_NO_CACHE_DIR=1
-ENV UV_NO_CACHE=1
+ENV DEBIAN_FRONTEND=noninteractive \
+    NB_USER=jovyan \
+    NB_UID=1000 \
+    NB_GID=100 \
+    ROS_DISTRO=jazzy
+
+ENV ROS_PATH=/opt/ros/${ROS_DISTRO} \
+    ROS_ROOT=${ROS_PATH}/share/ros \
+    LANG=en_US.UTF-8 \
+    LC_ALL=en_US.UTF-8 \
+    MUJOCO_GL=osmesa \
+    PIP_NO_CACHE_DIR=1 \
+    UV_NO_CACHE=1 \
+    PATH=/opt/cram-venv/bin:/home/jovyan/.local/bin:${PATH}
 
 # --- Install extra system libraries (Graphviz, MuJoCo OSMesa/X11/Qt) & optional ROS packages --- #
 USER root
@@ -74,5 +78,6 @@ RUN chmod +x /entrypoint.sh \
     && chown -R ${NB_UID}:${NB_GID} /home/${NB_USER}
 
 USER ${NB_USER}
+WORKDIR /home/${NB_USER}/work
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["start-notebook.sh"]
