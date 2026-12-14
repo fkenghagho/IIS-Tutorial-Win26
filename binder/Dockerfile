@@ -75,6 +75,21 @@ WORKDIR /home/${NB_USER}/work
 COPY --chown=${NB_USER}:${NB_GID} ./ /home/${NB_USER}/work/
 COPY --chown=${NB_USER}:${NB_GID} binder/launcher.py /home/${NB_USER}/work/launcher.py
 
+# --- Auto-open Desktop Sidecar when an IPython kernel starts --- #
+RUN mkdir -p /home/${NB_USER}/.ipython/profile_default/startup \
+    && printf '%s\n' \
+        'import sys' \
+        'from pathlib import Path' \
+        'for _p in (Path("/home/'"${NB_USER}"'/work/binder"), Path("/home/'"${NB_USER}"'/work")):' \
+        '    if (_p / "launcher.py").is_file() and str(_p) not in sys.path:' \
+        '        sys.path.insert(0, str(_p))' \
+        'try:' \
+        '    from launcher import open_desktop_sidecar' \
+        '    open_desktop_sidecar()' \
+        'except Exception as _exc:' \
+        '    print(f"[startup] Desktop sidecar skipped: {_exc}")' \
+        > /home/${NB_USER}/.ipython/profile_default/startup/10-desktop-sidecar.py
+
 USER root
 COPY --chown=${NB_USER}:${NB_GID} binder/entrypoint.sh /entrypoint.sh
 RUN chmod 0755 /entrypoint.sh /home/${NB_USER}/work/launcher.py \
