@@ -70,13 +70,14 @@ RUN uv venv --seed /opt/cram-venv \
     && /opt/cram-venv/bin/jupyter server extension enable --py jupyter_server_proxy --sys-prefix \
     && /opt/cram-venv/bin/jupyter server extension enable --py jupyter_remote_desktop_proxy --sys-prefix
 
-# --- Copy course notebooks and entrypoint --- #
+# --- Copy course notebooks, launcher, and entrypoint --- #
 WORKDIR /home/${NB_USER}/work
 COPY --chown=${NB_USER}:${NB_GID} ./ /home/${NB_USER}/work/
+COPY --chown=${NB_USER}:${NB_GID} binder/launcher.py /home/${NB_USER}/work/launcher.py
 
 USER root
 COPY --chown=${NB_USER}:${NB_GID} binder/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh \
+RUN chmod 0755 /entrypoint.sh /home/${NB_USER}/work/launcher.py \
     && chown -R ${NB_UID}:${NB_GID} /home/${NB_USER}
 
 USER ${NB_USER}
