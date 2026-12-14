@@ -13,6 +13,7 @@ ENV ROS_PATH=/opt/ros/${ROS_DISTRO} \
     MUJOCO_GL=osmesa \
     PIP_NO_CACHE_DIR=1 \
     UV_NO_CACHE=1 \
+    JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP=/home/jovyan/.vnc/xstartup \
     PATH=/opt/cram-venv/bin:/home/jovyan/.local/bin:${PATH}
 
 # --- Install extra system libraries (Graphviz, MuJoCo OSMesa/X11/Qt) & optional ROS packages --- #
@@ -31,6 +32,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-${ROS_DISTRO}-turtle-tf2-py \
         ros-${ROS_DISTRO}-tf2-tools \
         ros-${ROS_DISTRO}-tf-transformations \
+    && rm -f /usr/share/xsessions/gnome.desktop /usr/share/xsessions/gnome-xorg.desktop /usr/share/xsessions/ubuntu.desktop \
     && mkdir -p /opt/install /opt/cram-venv /home/${NB_USER}/src /home/${NB_USER}/work /home/${NB_USER}/.cache \
     && chown -R ${NB_UID}:${NB_GID} /opt/install /opt/cram-venv /home/${NB_USER} \
     && rm -rf /var/lib/apt/lists/*

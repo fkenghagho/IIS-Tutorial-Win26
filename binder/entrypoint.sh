@@ -8,6 +8,8 @@ DISP="${DISPLAY:-:1}"
 HOME_DIR="/home/${NB_USER}"
 VNC_DIR="${HOME_DIR}/.vnc"
 XSTARTUP="${VNC_DIR}/xstartup"
+XSTARTUP_TURBOVNC="${VNC_DIR}/xstartup.turbovnc"
+XSTARTUP_TARGET="${JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP:-${XSTARTUP}}"
 
 # If launched as root, ensure permissions/ownership are clean and drop to NB_USER
 if [ "$(id -u)" = "0" ]; then
@@ -23,13 +25,14 @@ if [ "$(id -u)" = "0" ]; then
       USER="${NB_USER}" \
       LOGNAME="${NB_USER}" \
       DISPLAY="${DISP}" \
+      JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP="${XSTARTUP_TARGET}" \
       /entrypoint.sh "$@"
   elif command -v su >/dev/null 2>&1; then
     exec su -s /bin/bash "${NB_USER}" -c '
-      export HOME="$1" USER="$2" LOGNAME="$2" DISPLAY="$3"
-      shift 3
+      export HOME="$1" USER="$2" LOGNAME="$2" DISPLAY="$3" JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP="$4"
+      shift 4
       exec /entrypoint.sh "$@"
-    ' _ "${HOME_DIR}" "${NB_USER}" "${DISP}" "$@"
+    ' _ "${HOME_DIR}" "${NB_USER}" "${DISP}" "${XSTARTUP_TARGET}" "$@"
   fi
 fi
 
@@ -37,6 +40,7 @@ export HOME="${HOME:-${HOME_DIR}}"
 export USER="${USER:-${NB_USER}}"
 export LOGNAME="${LOGNAME:-${NB_USER}}"
 export DISPLAY="${DISP}"
+export JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP="${XSTARTUP_TARGET}"
 
 set +u
 if [ -n "${ROS_DISTRO:-}" ] && [ -f "/opt/ros/${ROS_DISTRO}/setup.bash" ]; then
@@ -54,14 +58,17 @@ mkdir -p "${VNC_DIR}"
 chmod 0700 "${VNC_DIR}"
 chmod g-s "${VNC_DIR}" 2>/dev/null || true
 
-if [ ! -x "${XSTARTUP}" ]; then
-  cat <<'EOF' > "${XSTARTUP}"
+if ! pgrep -x "Xvnc" >/dev/null 2>&1; then
+  rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 2>/dev/null || true
+fi
+
+cat <<'EOF' > "${XSTARTUP}"
 #!/bin/sh
 unset SESSION_MANAGER
 unset DBUS_SESSION_BUS_ADDRESS
 exec dbus-run-session -- startxfce4
 EOF
-  chmod 0755 "${XSTARTUP}"
-fi
+cp "${XSTARTUP}" "${XSTARTUP_TURBOVNC}"
+chmod 0755 "${XSTARTUP}" "${XSTARTUP_TURBOVNC}"
 
 exec "$@"
