@@ -2,20 +2,22 @@
   "name": "desktop-autostart",
   "version": "0.1.0",
   "private": true,
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "scripts": {
+    "build": "tsc && jupyter labextension build ."
+  },
   "jupyterlab": {
     "extension": true,
-    "outputDir": "build"
-  },
-  "scripts": {
-    "build": "tsc",
-    "prepare": "npm run build"
+    "outputDir": "desktop_autostart/labextension"
   },
   "dependencies": {
     "@jupyterlab/application": "^4.0.0",
     "@jupyterlab/apputils": "^4.0.0",
-    "@lumino/widgets": "^2.0.0"
+    "@jupyterlab/coreutils": "^6.0.0"
   },
   "devDependencies": {
+    "@jupyterlab/builder": "^4.0.0",
     "typescript": "~5.0.0"
   }
 }
