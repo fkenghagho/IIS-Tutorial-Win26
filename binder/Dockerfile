@@ -24,8 +24,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libosmesa6-dev \
         libgl1 \
         libxcb-cursor0 \
-        nodejs \
-        npm \
         ros-${ROS_DISTRO}-cartographer \
         ros-${ROS_DISTRO}-dynamixel-sdk \
         ros-${ROS_DISTRO}-slam-toolbox \
@@ -71,15 +69,6 @@ RUN uv venv --seed /opt/cram-venv \
     && /opt/cram-venv/bin/python -m ipykernel install --user --name cram-venv --display-name "Python (cram-venv)" \
     && /opt/cram-venv/bin/jupyter server extension enable --py jupyter_server_proxy --sys-prefix \
     && /opt/cram-venv/bin/jupyter server extension enable --py jupyter_remote_desktop_proxy --sys-prefix
-
-# --- Build and copy prebuilt JupyterLab auto-open Desktop extension --- #
-COPY --chown=${NB_USER}:${NB_GID} binder/desktop-autostart /tmp/desktop-autostart
-RUN cd /tmp/desktop-autostart \
-    && npm install \
-    && PATH="/opt/cram-venv/bin:${PATH}" npm run build \
-    && mkdir -p /opt/cram-venv/share/jupyter/labextensions/desktop-autostart \
-    && cp -r /tmp/desktop-autostart/desktop_autostart/labextension/* /opt/cram-venv/share/jupyter/labextensions/desktop-autostart/ \
-    && rm -rf /tmp/desktop-autostart /home/${NB_USER}/.npm
 
 # --- Copy course notebooks, launcher, and entrypoint --- #
 WORKDIR /home/${NB_USER}/work

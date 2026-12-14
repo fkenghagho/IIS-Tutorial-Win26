@@ -10,7 +10,6 @@ VNC_DIR="${HOME_DIR}/.vnc"
 XSTARTUP="${VNC_DIR}/xstartup"
 XSTARTUP_TURBOVNC="${VNC_DIR}/xstartup.turbovnc"
 XSTARTUP_TARGET="${JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP:-${XSTARTUP}}"
-LAUNCHER_SCRIPT="${LAUNCHER_SCRIPT:-${HOME_DIR}/work/launcher.py}"
 
 # If launched as root, ensure permissions/ownership are clean and drop to NB_USER
 if [ "$(id -u)" = "0" ]; then
@@ -27,14 +26,13 @@ if [ "$(id -u)" = "0" ]; then
       LOGNAME="${NB_USER}" \
       DISPLAY="${DISP}" \
       JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP="${XSTARTUP_TARGET}" \
-      LAUNCHER_SCRIPT="${LAUNCHER_SCRIPT}" \
       /entrypoint.sh "$@"
   elif command -v su >/dev/null 2>&1; then
     exec su -s /bin/bash "${NB_USER}" -c '
-      export HOME="$1" USER="$2" LOGNAME="$2" DISPLAY="$3" JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP="$4" LAUNCHER_SCRIPT="$5"
-      shift 5
+      export HOME="$1" USER="$2" LOGNAME="$2" DISPLAY="$3" JUPYTER_REMOTE_DESKTOP_PROXY_XSTARTUP="$4"
+      shift 4
       exec /entrypoint.sh "$@"
-    ' _ "${HOME_DIR}" "${NB_USER}" "${DISP}" "${XSTARTUP_TARGET}" "${LAUNCHER_SCRIPT}" "$@"
+    ' _ "${HOME_DIR}" "${NB_USER}" "${DISP}" "${XSTARTUP_TARGET}" "$@"
   fi
 fi
 
@@ -72,9 +70,5 @@ exec dbus-run-session -- startxfce4
 EOF
 cp "${XSTARTUP}" "${XSTARTUP_TURBOVNC}"
 chmod 0755 "${XSTARTUP}" "${XSTARTUP_TURBOVNC}"
-
-if [ -f "${LAUNCHER_SCRIPT}" ]; then
-  python3 "${LAUNCHER_SCRIPT}" --check || true
-fi
 
 exec "$@"
