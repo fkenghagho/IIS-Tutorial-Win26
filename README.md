@@ -52,7 +52,7 @@ Click below to run the system online.
 
 [<img src="https://mybinder.org/badge_logo.svg">](https://binder.intel4coro.de/v2/gh/fkenghagho/IIS-Tutorial-Win26/HEAD?labpath=notebooks/L05_Semantic_Digital_Twin.ipynb)
 
-## 5. Going to Tutorials 6-8: Manipulation Executive (ME) / GenAI in ME / CRAM as ME (8.5 Pts - Christmas Holiday Bonus)
+## 6. Going to Tutorials 6-8: Manipulation Executive (ME) / GenAI in ME / CRAM as ME (8.5 Pts - Christmas Holiday Bonus)
 
 Click below to run the system online.
 
